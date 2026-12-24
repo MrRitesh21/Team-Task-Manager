@@ -65,45 +65,56 @@ graph TD
 ## 📦 Getting Started
 
 ### Prerequisites
-- Node.js (v18.x or higher)
-- A PostgreSQL database (Local or Cloud)
+- Node.js (v18.x or higher; prefer a supported LTS release)
+- npm and a dedicated PostgreSQL database for local development
 
 ### 1. Installation
+
+From your terminal:
+
 ```bash
-# Clone the repository
 git clone https://github.com/MrRitesh21/Team-Task-Manager.git
-
-# Install Server Dependencies
-cd server && npm install
-
-# Install Client Dependencies
-cd ../client && npm install
+cd Team-Task-Manager
+npm run install:all
 ```
 
-### 2. Environment Configuration
-Create a `.env` in the `/server` directory:
-```env
-DATABASE_URL="postgresql://user:pass@host:5432/db"
-JWT_SECRET="your_secure_secret"
-JWT_REFRESH_SECRET="your_refresh_secret"
-CLIENT_URL="http://localhost:5173"
-PORT=8080
-```
+Stay in the repository root for the following commands.
 
-### 3. Database Sync
+### 2. Environment configuration
+
+Copy the server's existing example configuration if you do not have a local environment file:
+
 ```bash
-cd server
-npx prisma db push
+cp server/.env.example server/.env
 ```
 
-### 4. Launch
+Edit `server/.env`: use your dedicated development database for `DATABASE_URL`, set two distinct random values for `JWT_SECRET` and `JWT_REFRESH_SECRET`, and set `CLIENT_URL=http://localhost:5173`, `NODE_ENV=development` and `PORT=8080`. Never use production credentials for local testing or commit your environment file.
+
+### 3. Initialize the disposable development database
+
 ```bash
-# Start Backend (from /server)
-npm run dev
-
-# Start Frontend (from /client)
-npm run dev
+(cd server && npx prisma db push)
 ```
+
+Use this command only after checking that the connection string points to a newly created development database. Do not run it against a shared or production database.
+
+### 4. Start the development servers
+
+Open two separate terminals in the repository root:
+
+```bash
+npm --prefix server run dev
+```
+
+```bash
+npm --prefix client run dev
+```
+
+The backend defaults to port 8080 and Vite prints its local frontend URL.
+
+**Local integration limitation:** the current frontend API client in [client/src/services/api.js](client/src/services/api.js) uses a hosted API rather than the local backend. Starting the two servers alone does not connect the frontend to your local database. Configure the API client for your local backend in a separate development change before submitting any sample accounts or tasks. Do not send development test data to the hosted service.
+
+The frontend build can be checked separately with `npm run build:all` from the repository root.
 
 ---
 
